@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Бюджет">
+<meta name="theme-color" content="#43a047">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Бюджет</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f2f4f5;color:#1c1c1e;-webkit-text-size-adjust:100%;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.hdr{background:#43a047;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px}
+.hdr h1{font-size:19px;margin:0;font-weight:600;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:50%;width:36px;height:36px;font-size:17px;line-height:36px;text-align:center;padding:0;flex:none;cursor:pointer}
+.hspacer{width:36px;flex:none}
+.card{background:#fff;border-radius:14px;margin:10px 12px;padding:13px 15px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.env{display:flex;align-items:center;gap:12px;cursor:pointer}
+.env .nm{flex:1;font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.env .nums{text-align:right;flex:none}
+.lbl{font-size:10px;color:#9aa0a8;text-transform:uppercase;letter-spacing:.4px}
+.amt1{font-size:23px;font-weight:700;line-height:1.15}
+.amt2{font-size:16px;font-weight:600;color:#8a8f98;line-height:1.2}
+.amt3{font-size:13px;color:#9aa0a8;line-height:1.2}
+.green{color:#2e7d32}.red{color:#d32f2f}.gray{color:#8a8f98}
+.bar{height:6px;background:#e9ecef;border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#43a047;border-radius:3px}
+.bar i.over{background:#d32f2f}
+.pool{display:flex;align-items:center;gap:10px}
+.pool .nm{flex:1}
+.pool .nm .t{font-size:14px;color:#5f6670}
+.pool .amt{font-size:22px;font-weight:700}
+.btn{background:#43a047;color:#fff;border:none;border-radius:10px;padding:11px 16px;font-size:16px;font-weight:600;cursor:pointer}
+.btn.sec{background:#e8f0e9;color:#2e7d32}
+.btn.danger{background:#fde8e8;color:#d32f2f}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.45}
+.btn.wide{width:100%;margin-top:10px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3e6e8;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+.tabs button{flex:1;background:none;border:none;padding:9px 0 7px;font-size:11px;color:#8a8f98;cursor:pointer}
+.tabs button.on{color:#2e7d32;font-weight:600}
+.tabs .ic{font-size:21px;display:block;margin-bottom:1px}
+.empty{text-align:center;color:#9aa0a8;padding:40px 24px;font-size:15px}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:18px;margin:0 0 4px}
+.sheet .sub{font-size:13px;color:#8a8f98;margin:0 0 14px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:#5f6670;margin-bottom:5px}
+.fld input,.fld select{width:100%;font-size:16px;padding:11px 12px;border:1px solid #d8dde2;border-radius:10px;background:#fff;color:#1c1c1e;-webkit-appearance:none}
+.fld input:focus,.fld select:focus{outline:none;border-color:#43a047}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1}
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2f3}
+.mrow:last-child{border-bottom:none}
+.mrow .nm{flex:1;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.mrow .was{font-size:12px;color:#9aa0a8}
+.mrow input{width:110px;font-size:16px;padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;text-align:right}
+.exp{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #f0f2f3;cursor:pointer;gap:10px}
+.exp:last-child{border-bottom:none}
+.exp .nm{flex:1;min-width:0}
+.exp .nm .t{font-size:16px;overflow-wrap:anywhere}
+.exp .nm .s{font-size:13px;color:#9aa0a8}
+.exp .a{font-size:16px;font-weight:600;flex:none}
+.dhdr{font-size:13px;color:#8a8f98;background:#eceff0;margin:0 -15px;padding:5px 15px}
+.stat-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.stat-tbl td,.stat-tbl th{padding:6px 4px;text-align:right;border-bottom:1px solid #f0f2f3}
+.stat-tbl td:first-child,.stat-tbl th:first-child{text-align:left}
+.stat-tbl th{font-size:11px;color:#9aa0a8;font-weight:600;text-transform:uppercase}
+.mhdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.mhdr .m{font-size:16px;font-weight:600}
+.mhdr .t{font-size:14px;color:#8a8f98}
+.srow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f0f2f3}
+.srow:last-child{border-bottom:none}
+.srow .nm{flex:1;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.srow .lim{font-size:14px;color:#8a8f98}
+.note{font-size:13px;color:#8a8f98;margin:8px 0}
+canvas{width:100%;display:block}
+a.dl{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<script>
+'use strict';
+var LS='budget_v1';
+var S=null;
+var view={name:'main',envId:null,tab:'main'};
+
+function load(){try{var s=localStorage.getItem(LS);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){localStorage.setItem(LS,JSON.stringify(S))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function nowMonth(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+var MFULL=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var MGEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var MSHORT=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+function monthName(m){var p=m.split('-');return MFULL[+p[1]-1]+' '+p[0]}
+function monthShort(m){var p=m.split('-');return MSHORT[+p[1]-1]+' '+p[0].slice(2)}
+function fmtDate(iso){var p=iso.split('-');return (+p[2])+' '+MGEN[+p[1]-1]}
+
+function fmt(n){
+  n=Math.round(n*100)/100;
+  var neg=n<0;n=Math.abs(n);
+  var parts=n.toFixed(2).split('.');
+  var i=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  var s=i+(parts[1]!=='00'?','+parts[1]:'');
+  return (neg?'−':'')+s;
+}
+function parseAmt(v){
+  v=String(v).replace(/\s| /g,'').replace(',','.');
+  if(!v)return null;
+  var n=parseFloat(v);
+  return (isNaN(n)||n<0)?null:Math.round(n*100)/100;
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function spentOf(envId){
+  var t=0;
+  for(var i=0;i<S.expenses.length;i++) if(S.expenses[i].envId===envId) t+=S.expenses[i].amount;
+  return Math.round(t*100)/100;
+}
+function envById(id){for(var i=0;i<S.envelopes.length;i++) if(S.envelopes[i].id===id) return S.envelopes[i];return null}
+
+/* ---------- init ---------- */
+function init(){
+  S=load();
+  if(!S){
+    S={month:nowMonth(),envelopes:[],expenses:[],pool:0,history:[]};
+    save();
+  }
+  if(S.month!==nowMonth()){
+    render();
+    showNewMonthModal();
+  }else{
+    render();
+  }
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+}
+
+/* ---------- new month ---------- */
+function showNewMonthModal(){
+  var leftover=0;
+  S.envelopes.forEach(function(e){var r=e.limit-spentOf(e.id);if(r>0)leftover+=r});
+  leftover=Math.round(leftover*100)/100;
+  var rows=S.envelopes.map(function(e){
+    return '<div class="mrow"><div class="nm">'+esc(e.name)+'<div class="was">был: '+fmt(e.limit)+'</div></div>'+
+    '<input type="text" inputmode="decimal" id="nm_'+e.id+'" value="'+fmt(e.limit).replace(/ /g,' ')+'"></div>';
+  }).join('');
+  openModal(
+    '<h2>'+monthName(S.month)+' закончился</h2>'+
+    '<p class="sub">Введите лимиты кошельков на '+monthName(nowMonth()).toLowerCase()+'.'+
+    (leftover>0?' Остаток '+fmt(leftover)+' добавится в общий остаток.':'')+'</p>'+
+    rows+
+    '<button class="btn wide" onclick="applyNewMonth()">Начать '+monthName(nowMonth()).toLowerCase()+'</button>',
+    true);
+}
+function applyNewMonth(){
+  var newLimits={},ok=true;
+  S.envelopes.forEach(function(e){
+    var v=parseAmt(document.getElementById('nm_'+e.id).value);
+    if(v===null){ok=false;document.getElementById('nm_'+e.id).style.borderColor='#d32f2f'}
+    else newLimits[e.id]=v;
+  });
+  if(!ok)return;
+  var rows=[],leftover=0;
+  S.envelopes.forEach(function(e){
+    var sp=spentOf(e.id);
+    rows.push({name:e.name,limit:e.limit,spent:sp});
+    var r=e.limit-sp;if(r>0)leftover+=r;
+  });
+  if(S.envelopes.length||S.expenses.length){
+    S.history.push({month:S.month,rows:rows});
+  }
+  S.pool=Math.round((S.pool+leftover)*100)/100;
+  S.expenses=[];
+  S.envelopes.forEach(function(e){e.limit=newLimits[e.id]});
+  S.month=nowMonth();
+  save();closeModal();render();
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  var app=document.getElementById('app');
+  if(view.tab==='stats'){app.innerHTML=renderStats()}
+  else if(view.name==='env'){app.innerHTML=renderEnv()}
+  else{app.innerHTML=renderMain()}
+  app.innerHTML+=renderTabs();
+  if(view.tab==='stats')drawChart();
+}
+function renderTabs(){
+  return '<div class="tabs">'+
+  '<button class="'+(view.tab==='main'?'on':'')+'" onclick="goTab(\'main\')"><span class="ic">&#128188;</span>Кошельки</button>'+
+  '<button class="'+(view.tab==='stats'?'on':'')+'" onclick="goTab(\'stats\')"><span class="ic">&#128202;</span>Статистика</button>'+
+  '</div>';
+}
+function goTab(t){view.tab=t;view.name='main';render();window.scrollTo(0,0)}
+
+function envNums(limit,spent){
+  var rem=Math.round((limit-spent)*100)/100;
+  var top=rem>=0
+    ?'<div class="lbl">осталось</div><div class="amt1 green">'+fmt(rem)+'</div>'
+    :'<div class="lbl">превышено на</div><div class="amt1 red">'+fmt(-rem)+'</div>';
+  return top+'<div class="amt2">'+fmt(spent)+'<span class="lbl" style="margin-left:4px">потрачено</span></div>'+
+  '<div class="amt3">'+fmt(limit)+'<span class="lbl" style="margin-left:4px">лимит</span></div>';
+}
+function envBar(limit,spent){
+  var over=spent>limit;
+  var w=limit<=0?(spent>0?100:0):Math.min(100,spent/limit*100);
+  return '<div class="bar"><i class="'+(over?'over':'')+'" style="width:'+w+'%"></i></div>';
+}
+
+function renderMain(){
+  var h='<div class="hdr"><div class="hspacer"></div><h1>'+monthName(S.month)+'</h1>'+
+  '<button class="hbtn" onclick="showSettings()" title="Настройки">&#9881;&#65039;</button></div>';
+  if(!S.envelopes.length){
+    h+='<div class="empty">Кошельков пока нет.<br><br><button class="btn" onclick="showEnvForm()">Добавить кошелёк</button></div>';
+  }else{
+    S.envelopes.forEach(function(e){
+      var sp=spentOf(e.id);
+      h+='<div class="card env" onclick="openEnv(\''+e.id+'\')">'+
+      '<div class="nm">'+esc(e.name)+envBar(e.limit,sp)+'</div>'+
+      '<div class="nums">'+envNums(e.limit,sp)+'</div></div>';
+    });
+    h+='<div style="text-align:center;margin:4px 0 2px"><button class="btn sec small" onclick="showEnvForm()">+ кошелёк</button></div>';
+  }
+  h+='<div class="card pool"><div class="nm"><div class="t">Остаток прошлых месяцев</div>'+
+  '<div class="amt '+(S.pool>0?'green':'gray')+'">'+fmt(S.pool)+'</div></div>'+
+  '<button class="btn small" onclick="showTransfer()" '+(S.pool<=0||!S.envelopes.length?'disabled':'')+'>Перекинуть</button></div>';
+  return h;
+}
+
+function openEnv(id){view.name='env';view.envId=id;render();window.scrollTo(0,0)}
+function backMain(){view.name='main';render()}
+
+function renderEnv(){
+  var e=envById(view.envId);
+  if(!e)return renderMain();
+  var sp=spentOf(e.id);
+  var h='<div class="hdr"><button class="hbtn" onclick="backMain()">&#8249;</button><h1>'+esc(e.name)+'</h1>'+
+  '<button class="hbtn" onclick="showExpForm(\''+e.id+'\')">+</button></div>';
+  h+='<div class="card env"><div class="nm">'+esc(e.name)+envBar(e.limit,sp)+'</div><div class="nums">'+envNums(e.limit,sp)+'</div></div>';
+  var exps=S.expenses.filter(function(x){return x.envId===e.id});
+  if(!exps.length){
+    h+='<div class="empty">Трат в этом месяце нет.<br>Нажмите + чтобы добавить.</div>';
+  }else{
+    exps.sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:(a.id<b.id?1:-1))});
+    h+='<div class="card" style="padding-top:0;padding-bottom:4px">';
+    var lastDate='';
+    exps.forEach(function(x){
+      if(x.date!==lastDate){h+='<div class="dhdr">'+fmtDate(x.date)+'</div>';lastDate=x.date}
+      h+='<div class="exp" onclick="showExpForm(\''+e.id+'\',\''+x.id+'\')">'+
+      '<div class="nm"><div class="t">'+esc(x.name)+'</div>'+(x.shop?'<div class="s">'+esc(x.shop)+'</div>':'')+'</div>'+
+      '<div class="a">'+fmt(x.amount)+'</div></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+
+/* ---------- stats ---------- */
+function renderStats(){
+  var h='<div class="hdr"><div class="hspacer"></div><h1>Статистика</h1><div class="hspacer"></div></div>';
+  if(!S.history.length){
+    return h+'<div class="empty">Пока нет завершённых месяцев.<br>Статистика появится после первой смены месяца.</div>';
+  }
+  var names=[];
+  S.history.forEach(function(m){m.rows.forEach(function(r){if(names.indexOf(r.name)<0)names.push(r.name)})});
+  h+='<div class="card"><div class="fld" style="margin-bottom:8px"><select id="chartEnv" onchange="drawChart()">'+
+  '<option value="*">Все кошельки</option>'+
+  names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('')+
+  '</select></div><canvas id="cv" height="180"></canvas></div>';
+  for(var i=S.history.length-1;i>=0;i--){
+    var m=S.history[i];
+    var tot=0;m.rows.forEach(function(r){tot+=r.spent});
+    h+='<div class="card"><div class="mhdr"><span class="m">'+monthName(m.month)+'</span><span class="t">всего '+fmt(tot)+'</span></div>'+
+    '<table class="stat-tbl"><tr><th>Кошелёк</th><th>Лимит</th><th>Потрачено</th><th>Остаток</th></tr>'+
+    m.rows.map(function(r){
+      var rem=Math.round((r.limit-r.spent)*100)/100;
+      return '<tr><td>'+esc(r.name)+'</td><td class="gray">'+fmt(r.limit)+'</td><td>'+fmt(r.spent)+'</td>'+
+      '<td class="'+(rem<0?'red':'green')+'">'+fmt(rem)+'</td></tr>';
+    }).join('')+'</table></div>';
+  }
+  return h;
+}
+function drawChart(){
+  var cv=document.getElementById('cv');if(!cv)return;
+  var selEl=document.getElementById('chartEnv');
+  var sel=selEl?selEl.value:'*';
+  var vals=S.history.map(function(m){
+    var t=0;m.rows.forEach(function(r){if(sel==='*'||r.name===sel)t+=r.spent});return t;
+  });
+  var labels=S.history.map(function(m){return monthShort(m.month)});
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=180;
+  cv.width=W*dpr;cv.height=H*dpr;
+  var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  var max=Math.max.apply(null,vals.concat([1]));
+  var n=vals.length,pad=6,step=(W-pad*2)/n,bw=Math.min(44,step*0.62);
+  ctx.textAlign='center';
+  vals.forEach(function(v,i){
+    var x=pad+step*i+step/2,bh=(H-46)*(v/max);
+    ctx.fillStyle='#43a047';
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x-bw/2,H-24-bh,bw,bh,3);else ctx.rect(x-bw/2,H-24-bh,bw,bh);
+    ctx.fill();
+    ctx.fillStyle='#8a8f98';ctx.font='10px -apple-system,sans-serif';
+    ctx.fillText(labels[i],x,H-9);
+    ctx.fillStyle='#5f6670';
+    ctx.fillText(fmt(v),x,H-29-bh);
+  });
+}
+
+/* ---------- modals ---------- */
+function openModal(html,noClose){
+  document.getElementById('modal').innerHTML=
+  '<div class="ovl" '+(noClose?'':'onclick="if(event.target===this)closeModal()"')+'><div class="sheet">'+html+'</div></div>';
+}
+function closeModal(){document.getElementById('modal').innerHTML=''}
+
+/* expense add/edit */
+function showExpForm(envId,expId){
+  var x=expId?S.expenses.find(function(e){return e.id===expId}):null;
+  openModal(
+  '<h2>'+(x?'Трата':'Новая трата')+'</h2><p class="sub">'+esc(envById(envId).name)+'</p>'+
+  '<div class="fld"><label>Название</label><input id="f_name" type="text" value="'+(x?esc(x.name):'')+'"></div>'+
+  '<div class="fld"><label>Магазин</label><input id="f_shop" type="text" value="'+(x&&x.shop?esc(x.shop):'')+'"></div>'+
+  '<div class="row2">'+
+  '<div class="fld"><label>Сумма</label><input id="f_amt" type="text" inputmode="decimal" value="'+(x?fmt(x.amount).replace(/ /g,' '):'')+'"></div>'+
+  '<div class="fld"><label>Дата</label><input id="f_date" type="date" value="'+(x?x.date:todayISO())+'"></div></div>'+
+  '<button class="btn wide" onclick="saveExp(\''+envId+'\','+(x?'\''+expId+'\'':'null')+')">Сохранить</button>'+
+  (x?'<button class="btn danger wide" onclick="delExp(\''+expId+'\')">Удалить</button>':''));
+  if(!x)setTimeout(function(){document.getElementById('f_name').focus()},50);
+}
+function saveExp(envId,expId){
+  var name=document.getElementById('f_name').value.trim();
+  var shop=document.getElementById('f_shop').value.trim();
+  var amt=parseAmt(document.getElementById('f_amt').value);
+  var date=document.getElementById('f_date').value||todayISO();
+  if(!name){document.getElementById('f_name').style.borderColor='#d32f2f';return}
+  if(amt===null){document.getElementById('f_amt').style.borderColor='#d32f2f';return}
+  if(expId){
+    var x=S.expenses.find(function(e){return e.id===expId});
+    x.name=name;x.shop=shop;x.amount=amt;x.date=date;
+  }else{
+    S.expenses.push({id:uid(),envId:envId,name:name,shop:shop,amount:amt,date:date});
+  }
+  save();closeModal();render();
+}
+function delExp(expId){
+  if(!confirm('Удалить трату?'))return;
+  S.expenses=S.expenses.filter(function(e){return e.id!==expId});
+  save();closeModal();render();
+}
+
+/* transfer from pool */
+function showTransfer(){
+  openModal(
+  '<h2>Перекинуть из остатка</h2><p class="sub">Доступно: '+fmt(S.pool)+'</p>'+
+  '<div class="fld"><label>В кошелёк</label><select id="t_env">'+
+  S.envelopes.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>'}).join('')+
+  '</select></div>'+
+  '<div class="fld"><label>Сумма</label><input id="t_amt" type="text" inputmode="decimal"></div>'+
+  '<button class="btn wide" onclick="doTransfer()">Перекинуть</button>');
+}
+function doTransfer(){
+  var amt=parseAmt(document.getElementById('t_amt').value);
+  var inp=document.getElementById('t_amt');
+  if(amt===null||amt<=0||amt>S.pool){inp.style.borderColor='#d32f2f';return}
+  var e=envById(document.getElementById('t_env').value);
+  e.limit=Math.round((e.limit+amt)*100)/100;
+  S.pool=Math.round((S.pool-amt)*100)/100;
+  save();closeModal();render();
+}
+
+/* envelope add/edit + settings */
+function showEnvForm(envId){
+  var e=envId?envById(envId):null;
+  openModal(
+  '<h2>'+(e?'Кошелёк':'Новый кошелёк')+'</h2>'+
+  '<div class="fld"><label>Название</label><input id="e_name" type="text" value="'+(e?esc(e.name):'')+'"></div>'+
+  '<div class="fld"><label>Лимит на месяц</label><input id="e_limit" type="text" inputmode="decimal" value="'+(e?fmt(e.limit).replace(/ /g,' '):'')+'"></div>'+
+  '<button class="btn wide" onclick="saveEnv('+(e?'\''+envId+'\'':'null')+')">Сохранить</button>'+
+  (e?'<button class="btn danger wide" onclick="delEnv(\''+envId+'\')">Удалить кошелёк</button>':''));
+  if(!e)setTimeout(function(){document.getElementById('e_name').focus()},50);
+}
+function saveEnv(envId){
+  var name=document.getElementById('e_name').value.trim();
+  var limit=parseAmt(document.getElementById('e_limit').value);
+  if(!name){document.getElementById('e_name').style.borderColor='#d32f2f';return}
+  if(limit===null){document.getElementById('e_limit').style.borderColor='#d32f2f';return}
+  if(envId){var e=envById(envId);e.name=name;e.limit=limit}
+  else S.envelopes.push({id:uid(),name:name,limit:limit});
+  save();closeModal();render();
+}
+function delEnv(envId){
+  if(!confirm('Удалить кошелёк и все его траты этого месяца?'))return;
+  S.envelopes=S.envelopes.filter(function(e){return e.id!==envId});
+  S.expenses=S.expenses.filter(function(x){return x.envId!==envId});
+  if(view.envId===envId)view.name='main';
+  save();closeModal();render();
+}
+
+function showSettings(){
+  openModal(
+  '<h2>Настройки</h2>'+
+  '<p class="sub">Кошельки</p>'+
+  S.envelopes.map(function(e){
+    return '<div class="srow"><div class="nm">'+esc(e.name)+'</div><div class="lim">'+fmt(e.limit)+'</div>'+
+    '<button class="btn sec small" onclick="showEnvForm(\''+e.id+'\')">&#9998;</button></div>';
+  }).join('')+
+  '<button class="btn sec wide" onclick="showEnvForm()">+ Добавить кошелёк</button>'+
+  '<p class="sub" style="margin-top:18px">Данные</p>'+
+  '<div class="note">Данные хранятся только на этом устройстве. Время от времени делайте экспорт-копию.</div>'+
+  '<button class="btn sec wide" onclick="exportData()">Экспорт данных (файл)</button>'+
+  '<button class="btn sec wide" onclick="document.getElementById(\'impfile\').click()">Импорт из файла</button>'+
+  '<input type="file" id="impfile" accept=".json" style="display:none" onchange="importData(this)">');
+}
+function exportData(){
+  var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='budget-backup-'+todayISO()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+}
+function importData(inp){
+  var f=inp.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.envelopes)||!Array.isArray(d.expenses)||typeof d.month!=='string')throw 0;
+      if(!confirm('Заменить все текущие данные данными из файла?'))return;
+      S=d;if(!S.history)S.history=[];if(typeof S.pool!=='number')S.pool=0;
+      save();closeModal();
+      if(S.month!==nowMonth()){render();showNewMonthModal()}else render();
+    }catch(e){alert('Не удалось прочитать файл — это не резервная копия приложения.')}
+  };
+  r.readAsText(f);
+}
+
+init();
+</script>
+</body>
+</html>
